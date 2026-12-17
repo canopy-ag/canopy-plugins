@@ -1,0 +1,36 @@
+# Weekly security sweep: secrets (gitleaks), code (Semgrep's free rules), and
+# dependencies and configs (Trivy). The steps live in the shared workflow in
+# canopy-ag/.github (README.md, "Security sweep"); this file only schedules it.
+#
+# Only a secret found in the last week's commits fails the run. Everything else
+# is advisory and lands in the job summary and the `security-sweep` artifact,
+# which the monthly security audit reads. Renovate opens the dependency fix PRs.
+#
+# Cost: one hosted job a week, a few minutes. Run it by hand with
+#   gh workflow run security-sweep.yml -f history-days=0
+# for a one-off scan of the whole history.
+name: Security sweep
+
+on:
+  schedule:
+    - cron: '59 8 * * 1' # Mondays, after Renovate's early-morning window
+  workflow_dispatch:
+    inputs:
+      history-days:
+        description: 'Days of commits to scan for secrets (0 = whole history)'
+        required: false
+        default: '8'
+
+concurrency:
+  group: security-sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  sweep:
+    uses: canopy-ag/.github/.github/workflows/security-sweep.yml@main
+    with:
+      history-days: ${{ fromJSON(inputs.history-days || '8') }}
