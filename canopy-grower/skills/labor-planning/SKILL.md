@@ -6,9 +6,8 @@ description: "How to answer a grower's labor questions from their own Canopy rec
 # labor-planning
 
 Single responsibility: **turn the farm's own labor records into a plain answer
-a grower can plan a week or a season on.** Load
-[`grower-io`](../grower-io/SKILL.md) first; its invariants hold for every step
-here.
+a grower can plan a week or a season on.** Load the `grower-io` skill first; its
+invariants hold for every step here.
 
 ## The farm's labor model, in Canopy's words
 
@@ -77,8 +76,10 @@ yes. After writing, read the records back and confirm they match.
 
 ## Never
 
-- Quote a labor rate, a standard, a wage or a headcount that did not come from
-  this farm's Canopy records in this conversation.
+- Quote a labor rate, a standard or a headcount that did not come from this
+  farm's Canopy records in this conversation, or a wage the grower did not give
+  in it. Turning hours into a spend decision is the
+  `labor-spend-case` skill.
 - Compare the farm to other farms. The connector has no other farm's data, and
   this skill has no benchmark.
 - Turn a forecast or estimate into a promise. Say what it rests on.

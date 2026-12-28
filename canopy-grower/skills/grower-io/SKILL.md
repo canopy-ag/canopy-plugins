@@ -1,13 +1,13 @@
 ---
 name: grower-io
-description: "The contract for working with a grower's own Canopy data through the Canopy customer connector (https://connect.canopy.ag/mcp). Use before any Canopy question or change in this plugin: finding the connector's tools, signing in, reading the farm's records, recording work, and what the connector never does. Covers: where the tools come from (this plugin's connector or one the grower added in their assistant's settings), the one-organization rule, reads versus writes versus deletes, how to find a tool that is not listed by name, the equipment boundary, and how to answer when a tool or a permission is missing."
+description: "The contract for working with a grower's own Canopy data through the Canopy customer connector (https://connect.canopy.ag/mcp). Use before any Canopy question or change: finding the connector's tools, signing in, reading the farm's records, recording work, and what the connector never does. Covers: where the tools come from (the Canopy plugin's connector or one the grower added in their assistant's settings), the one-organization rule, reads versus writes versus deletes, how to find a tool that is not listed by name, the equipment boundary, and how to answer when a tool or a permission is missing."
 ---
 
 # grower-io
 
 Single responsibility: **reach the grower's own Canopy records safely, and say
-plainly what came from Canopy.** Every other skill and command in this plugin
-stands on this one.
+plainly what came from Canopy.** Every other Canopy skill and command stands on
+this one.
 
 ## Invariants
 
@@ -34,14 +34,15 @@ stands on this one.
 
 The connector is the same whichever way it was added:
 
-- **With this plugin:** tools appear as `mcp__plugin_canopy-grower_canopy__<tool>`.
+- **With the Canopy plugin:** tools appear as `mcp__plugin_canopy-grower_canopy__<tool>`.
 - **Added by hand** in the assistant's settings (in Claude: Settings, then
   Connectors, then Add custom connector, with the address
   `https://connect.canopy.ag/mcp`): tools appear under the name the grower
   gave it.
 
 Use whichever is present. If both are, use one and say which. If neither is,
-run `/canopy-connect`.
+ask the grower to connect Canopy in their assistant's settings; with the plugin,
+`/canopy-connect` walks them through it.
 
 ## Signing in
 
@@ -53,8 +54,7 @@ assistant, then carry on.
 
 ## Finding a tool
 
-Tool names are the connector's, not this plugin's, and they grow as Canopy
-ships. Look up what is offered at the time rather than assuming:
+Tool names are the connector's, and they grow as Canopy ships. Look up what is offered at the time rather than assuming:
 
 1. **By name.** Look for a tool whose name says what you need
    (`list_labor_records`, `get_weather_forecast`).

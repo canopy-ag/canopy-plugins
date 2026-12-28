@@ -35,9 +35,11 @@ See [canopy.ag/connect](https://canopy.ag/connect).
 | `/canopy-connect` | Checks that your assistant is connected, and to which organization. Changes nothing. |
 | `/labor-week` | Last week's hours, where they went, and any work that ran faster or slower than your standard. |
 | `/labor-plan` | How many people the coming weeks need, against the people on your crews. Ask "what if" to try a different volume, rate or crew size. |
+| `/labor-case` | Builds the case for a labor spend: which weeks and kinds of work are short, what temps, overtime, moving people or a faster crew would cost on your own wage figures, and a one-page summary to take to the owner. |
 
 You can also just ask, for example "how many hours did spacing take last
-week?" or "how many people do we need in March?".
+week?", "how many people do we need in March?" or "should we hire temps or pay
+overtime for spring potting?".
 
 ## What it will and will not do
 
