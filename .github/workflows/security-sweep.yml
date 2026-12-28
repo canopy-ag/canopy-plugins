@@ -1,19 +1,14 @@
-# Weekly security sweep: secrets (gitleaks), code (Semgrep's free rules), and
-# dependencies and configs (Trivy). The steps live in the shared workflow in
-# canopy-ag/.github (README.md, "Security sweep"); this file only schedules it.
+# Weekly scan of this repository: secrets (gitleaks), code (Semgrep's free
+# rules), and dependencies and configs (Trivy). Only a secret fails the run;
+# the rest is advisory. Findings are redacted.
 #
-# Only a secret found in the last week's commits fails the run. Everything else
-# is advisory and lands in the job summary and the `security-sweep` artifact,
-# which the monthly security audit reads. Renovate opens the dependency fix PRs.
-#
-# Cost: one hosted job a week, a few minutes. Run it by hand with
+# Scan the whole history by hand:
 #   gh workflow run security-sweep.yml -f history-days=0
-# for a one-off scan of the whole history.
 name: Security sweep
 
 on:
   schedule:
-    - cron: '59 8 * * 1' # Mondays, after Renovate's early-morning window
+    - cron: '59 8 * * 1'
   workflow_dispatch:
     inputs:
       history-days:
@@ -27,10 +22,47 @@ concurrency:
 
 permissions:
   contents: read
-  packages: read
+
+env:
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  SEMGREP_IMAGE: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 
 jobs:
   sweep:
-    uses: canopy-ag/.github/.github/workflows/security-sweep.yml@main
-    with:
-      history-days: ${{ fromJSON(inputs.history-days || '8') }}
+    name: security-sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Secrets (gitleaks)
+        env:
+          DAYS: ${{ inputs.history-days || '8' }}
+        run: |
+          [[ "$DAYS" =~ ^[0-9]+$ ]] || { echo "::error::history-days must be a number"; exit 1; }
+          log_args=()
+          if [ "$DAYS" != "0" ]; then log_args=(--log-opts "--since=$((DAYS + 1)).days.ago HEAD"); fi
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo \
+            "$GITLEAKS_IMAGE" git /repo "${log_args[@]}" --redact --no-banner --verbose
+
+      - name: Code (Semgrep free rules)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
+            "$SEMGREP_IMAGE" semgrep scan --config p/default --metrics=off --error
+
+      - name: Dependencies and configs (Trivy)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
+            "$TRIVY_IMAGE" fs --cache-dir /tmp/cache --scanners vuln,misconfig \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
