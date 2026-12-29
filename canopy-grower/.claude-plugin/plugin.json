@@ -1,6 +1,6 @@
 {
   "name": "canopy-grower",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Canopy for growers, in the assistant they already use. Connects to the Canopy customer connector at https://connect.canopy.ag/mcp, where the grower signs in with their own Canopy account and the assistant sees only their own organization, within their role. The grower-io skill is the contract for that connection: read freely, show every write before making it, confirm every delete, never operate equipment (the connector withholds irrigation and valve control by design), and say plainly when a tool is missing rather than guess. labor-planning turns the farm's own labor records, work types, crews, rates and forecast into answers: how last week went against the farm's own standards, and how many people the coming weeks need. labor-spend-case turns that plan into a labor budget case: which weeks and kinds of work are short, and what temps, overtime, moving people or a faster crew would cost on the manager's own wage figures. Ships /canopy-connect (a read-only connection check), /labor-week (last week's hours and rates), /labor-plan (the labor need ahead) and /labor-case (the one-page case for the owner). Stateless: Canopy is the system of record, and nothing is copied out of it. Customer-safe: no Canopy staff tools, internal repositories or company systems.",
   "author": {
     "name": "canopy-ag"

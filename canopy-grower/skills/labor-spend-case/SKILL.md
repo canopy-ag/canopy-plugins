@@ -59,6 +59,11 @@ Answer with:
 
 Present the weeks as a small table. Round people up.
 
+The plan answers one line per week, which is enough to find the short runs.
+To see which crews have the spare hours, or the work behind a short run, ask
+again for only those few weeks with `detail: full`. Do not ask for the whole
+season in full: the answer gets too long to use.
+
 ## 3. Get the manager's money figures
 
 Canopy's plan is hours, never money. Ask the manager for the figures the case
@@ -110,8 +115,8 @@ For each option, in one line each:
   your $20.80 temp rate is $65,800".
 - **Weeks still short** after the option, and by how many people.
 - **Cost per unit** where it helps: the option's hours divided by the units
-  the plan's `makeup` shows for that work, times the hourly figure ("about 35
-  cents a container potted").
+  the plan's `makeup` shows for that work (`detail: full`, a few weeks at a
+  time), times the hourly figure ("about 35 cents a container potted").
 
 Moving people from a crew with spare hours costs no new wages, but say what it
 gives up: the work that crew would otherwise do, and the training or travel it
